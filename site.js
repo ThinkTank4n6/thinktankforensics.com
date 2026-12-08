@@ -16,6 +16,7 @@ const projects = [
     feats: ["Builds FAT32 test images with every byte accounted for", "Uses NIST CFReDS carving and deleted-file test data", "Works with FME, or any tool that exports recovered files", "Ed25519-signed record, printable report and hash-chained log"],
     art: "ftv", badge: "New", tagline: "Validate forensic tools against known test images, with a signed record" },
   { repo: "eaveluxos", name: "EaveLuxOS", short: "EaveLuxOS", kind: "Home",
+    notice: "EaveLuxOS is built and tested by one person, mostly on his own Trimlight Edge controllers (firmware 1.17.77). Trimlight's controllers run different firmware, and newer firmware (for example 4.17.79, late 2026) works differently in places: some features have been checked on it only through owners' reports, and some not yet. So please try new features with an eye on your lights, and say when something doesn't work as the manual describes. You can see your controllers' firmware on Setup › Lights & controller.",
     blurb: "The intelligent lighting control platform for Trimlight Edge permanent lights. Runs on an always-on PC at home and replaces the stock app.",
     feats: ["True sunrise and sunset scheduling", "Correct daylight saving time handling", "Uses the official Trimlight API", "Self-hosted: your schedule stays on your network"],
     art: "eaveluxos", extra: [["#tutorials", "Video tutorials"], ["https://www.youtube.com/@EaveLuxOS", "YouTube channel"], ["#patterns", "Community patterns"]], tagline: "Smarter scheduling for Trimlight Edge permanent lights" }
@@ -63,6 +64,7 @@ if (itemsEl) itemsEl.innerHTML = shown.map(p => `
       <h3>${esc(p.name)}</h3>
       <p>${esc(p.blurb)}</p>
       ${p.status ? `<p class="warn"><b>Not for casework yet.</b> ${esc(p.status)}</p>` : ""}
+      ${p.notice ? `<p class="info"><b>About testing and firmware.</b> ${esc(p.notice)}</p>` : ""}
       <ul class="feat">${p.feats.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
       <div class="rel" data-rel>Latest release: see GitHub</div>
       <div data-panel></div>
