@@ -11,10 +11,14 @@ const projects = [
     blurb: "Reads DVR and NVR hard drives and images read-only and carves surveillance video using a signature library you can edit and test.",
     feats: ["Raw, dd, split and E01 images, or a physical drive", "Five carving modes, including DHAV frame chains", "Signature editor with test-on-sample", "Checkpoint and resume, with MD5/SHA-256 for every item"],
     art: "dfx", badge: "Early build", tagline: "Carve surveillance video from DVR and NVR drives" },
+  { repo: "Forensic-Tool-Validator", name: "Forensic Tool Validator", short: "FTV", kind: "DFIR",
+    blurb: "Black-box validation for forensic tools. Runs a tool against a test image whose contents are known in advance, hashes everything it recovers, and keeps the result as a signed record you can stand behind on cross-examination.",
+    feats: ["Builds FAT32 test images with every byte accounted for", "Uses NIST CFReDS carving and deleted-file test data", "Works with FME, or any tool that exports recovered files", "Ed25519-signed record, printable report and hash-chained log"],
+    art: "ftv", badge: "New", tagline: "Validate forensic tools against known test images, with a signed record" },
   { repo: "eaveluxos", name: "EaveLuxOS", short: "EaveLuxOS", kind: "Home",
     blurb: "The intelligent lighting control platform for Trimlight Edge permanent lights. Runs on an always-on PC at home and replaces the stock app.",
     feats: ["True sunrise and sunset scheduling", "Correct daylight saving time handling", "Uses the official Trimlight API", "Self-hosted: your schedule stays on your network"],
-    art: "eaveluxos", extra: [["#tutorials", "Video tutorials"], ["https://www.youtube.com/channel/UCGIO8UPksE7Y5YmotKnUUUQ", "YouTube channel"], ["#patterns", "Community patterns"]], tagline: "Smarter scheduling for Trimlight Edge permanent lights" }
+    art: "eaveluxos", extra: [["#tutorials", "Video tutorials"], ["https://www.youtube.com/@EaveLuxOS", "YouTube channel"], ["#patterns", "Community patterns"]], tagline: "Smarter scheduling for Trimlight Edge permanent lights" }
 ];
 
 
