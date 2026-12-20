@@ -95,29 +95,60 @@ const ua = navigator.userAgent;
 const myOS = /iPhone|iPad|Android/.test(ua) ? "" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "macOS" : /Linux|X11/.test(ua) ? "Linux" : "";
 const mb = b => b >= 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b/1024)) + " KB";
 if (itemsEl && location.hash.startsWith("#p-")) { const t = document.getElementById(location.hash.slice(1)); if (t) requestAnimationFrame(() => t.scrollIntoView()); }
+// One request per page of releases (100 per page), cached for 10 minutes per browser tab so moving
+// between pages doesn't use up GitHub's limit of 60 requests an hour per visitor.
+const loadReleases = async repo => {
+  const key = "rel:" + repo;
+  try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 600000) return c.d; } catch (e) {}
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${repo}/releases?per_page=100&page=${page}`, { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) { if (page === 1) throw new Error("http " + r.status); break; }
+    const batch = await r.json();
+    if (!Array.isArray(batch)) break;
+    all.push(...batch.filter(x => !x.draft).map(x => ({ tag_name: x.tag_name, published_at: x.published_at, prerelease: x.prerelease,
+      assets: (x.assets || []).map(a => ({ name: a.name, size: a.size, download_count: a.download_count || 0, browser_download_url: a.browser_download_url })) })));
+    if (batch.length < 100) break;
+  }
+  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: all })); } catch (e) {}
+  return all;
+};
+const isSums = n => /sha256|checksum/i.test(n);
+const fmt = n => n.toLocaleString("en-US");
 shown.forEach(async p => {
   const card = document.getElementById("p-" + p.repo);
   try {
-    const r = await fetch(`https://api.github.com/repos/${OWNER}/${p.repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
-    if (r.status === 404) { card.querySelector("[data-rel]").textContent = "No release published yet. Get it from the source on GitHub."; const dl = card.querySelector("[data-dl]"); dl.href = gh(p); dl.textContent = "Get the source"; return; }
-    if (!r.ok) return;
-    const j = await r.json();
-    const assets = (j.assets || []).map(x => ({ ...x, d: describe(x.name) }));
-    if (!assets.length) return;
+    const rels = await loadReleases(p.repo);
+    const j = rels.find(x => !x.prerelease) || rels[0];
+    if (!j) { card.querySelector("[data-rel]").textContent = "No release published yet. Get it from the source on GitHub."; const dl = card.querySelector("[data-dl]"); dl.href = gh(p); dl.textContent = "Get the source"; return; }
+    // Program downloads across every release; checksum files are left out.
+    const total = rels.reduce((s, x) => s + x.assets.filter(a => !isSums(a.name)).reduce((t, a) => t + a.download_count, 0), 0);
     const date = new Date(j.published_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    const relLine = `Latest release: <code>${esc(j.tag_name)}</code> · ${esc(date)}` + (total ? ` · <span class="dlcount">${fmt(total)} download${total === 1 ? "" : "s"}</span>` : "");
+    card.querySelector("[data-rel]").innerHTML = relLine;
+    const assets = j.assets.map(x => ({ ...x, d: describe(x.name) }));
+    if (!assets.length) return;
     const order = ["Windows", "macOS", "Linux", "Other"].sort((x, y) => (y === myOS) - (x === myOS));
     const groups = order.map(os => {
       const list = assets.filter(x => x.d.os === os).sort((x, y) => x.d.rank - y.d.rank);
       if (!list.length) return "";
       return `<div class="os${os === myOS ? " mine" : ""}"><h4>${os}${os === myOS ? " <em>your computer</em>" : ""}</h4>
-        ${list.map(x => `<a class="file" href="${esc(x.browser_download_url)}"><span>${esc(x.d.label)}</span><small>${esc(x.name)} · ${mb(x.size)}</small></a>`).join("")}</div>`;
+        ${list.map(x => `<a class="file" data-count="${esc(p.repo)}/${esc(x.name)}" href="${esc(x.browser_download_url)}"><span>${esc(x.d.label)}</span><small>${esc(x.name)} · ${mb(x.size)}</small></a>`).join("")}</div>`;
     }).join("");
     const sums = assets.find(x => x.d.os === "Checksums");
-    card.querySelector("[data-rel]").innerHTML = `Latest release: <code>${esc(j.tag_name)}</code> · ${esc(date)}`;
     card.querySelector("[data-panel]").innerHTML = `<div class="dl">${groups}</div>` +
       (sums ? `<p class="sums">Verify your download against <a href="${esc(sums.browser_download_url)}">${esc(sums.name)}</a>.</p>` : "");
     card.querySelector("[data-dl]").remove();
   } catch (e) { /* offline or rate-limited: keep the fallback link */ }
+});
+
+// Visitor counting (GoatCounter: no cookies, no personal data). Count clicks on download buttons as events,
+// so the dashboard shows which files were downloaded from this site.
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.file[data-count], a[data-dl]");
+  if (!a) return;
+  const path = a.dataset.count ? "download/" + a.dataset.count : "download/" + (a.closest(".item")?.id || "").replace(/^p-/, "") + "/github";
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path, title: "Download", event: true }); } catch (err) {}
 });
 
 
