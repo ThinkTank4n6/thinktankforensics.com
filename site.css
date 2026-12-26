@@ -165,3 +165,6 @@ nav{align-items:center}
 .info b{color:var(--red)}
 
 .dlcount{color:var(--ink);font-weight:600;white-space:nowrap}
+
+footer .legal{flex-basis:100%;display:block;line-height:1.9;font-size:13px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+footer .legal a{color:var(--mute);text-decoration:none;padding:6px 0;border-radius:0;display:inline-block}footer .legal a:hover{color:var(--red);text-decoration:underline}
