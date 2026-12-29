@@ -170,3 +170,7 @@ footer .legal{flex-basis:100%;display:block;line-height:1.9;font-size:13px;borde
 footer .legal a{color:var(--mute);text-decoration:none;padding:6px 0;border-radius:0;display:inline-block}footer .legal a:hover{color:var(--red);text-decoration:underline}
 
 footer .tm{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--mute)}
+
+.eol{border:1px solid #d08a00;border-left-width:5px;background:color-mix(in srgb,#d08a00 13%,var(--bg));border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.eol b{color:#d08a00;display:block;font-size:16px;margin-bottom:2px}
+.eol a{color:var(--red);font-weight:600}
