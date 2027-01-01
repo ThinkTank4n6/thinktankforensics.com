@@ -15,6 +15,13 @@ const answer = async text => {
   const p = hit && projects.find(x => x.repo === hit[0]);
   const eave = projects.find(x => x.repo === "eaveluxos");
 
+  if (is(/(how many|how often|(?<!version )number of|count|total|stats|popular).*(download|install)|most downloaded|download(s|ed)? *(count|number|total|stats)|how many (people|users)/)) {
+    const asked = p ? [p] : projects;
+    const got = await Promise.all(asked.map(x => loadReleases(x.repo).then(countDownloads).catch(() => null)));
+    const known = asked.map((x, i) => [x, got[i]]).filter(([, n]) => n !== null), missing = asked.filter((x, i) => got[i] === null);
+    if (!known.length) return { say: "I can't reach GitHub right now to read the download counts. Please try again in a few minutes.", links: asked.map(x => [`${x.short} releases`, `${gh(x)}/releases`]) };
+    return { say: `GitHub's counts across all releases: ${known.map(([x, n]) => `${x.name}, ${downloads(n)}`).join("; ")}.${missing.length ? ` I couldn't read ${missing.map(x => x.name).join(" or ")} just now.` : ""} That counts program files, not people, and leaves out checksum files.`, links: asked.map(x => [x.name, page(x)]) };
+  }
   if (is(/\bintel\b|\bm[1-5]\b|apple silicon/)) {
     const note = document.createElement("div"); note.innerHTML = eave.banner[1];
     try { fillIntel(note, eave, await loadReleases(eave.repo)); } catch (e) { /* GitHub unreachable: the general wording stands */ }

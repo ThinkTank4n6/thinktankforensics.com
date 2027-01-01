@@ -127,18 +127,19 @@ const fillIntel = (root, p, rels) => {
   span.innerHTML = `<a href="${gh(p)}/releases/tag/${encodeURIComponent(last.tag_name)}">${esc(last.tag_name)}</a>`;
 };
 const isSums = n => /sha256|checksum/i.test(n);
-const fmt = n => n.toLocaleString("en-US");
+const downloads = n => `${n.toLocaleString("en-US")} download${n === 1 ? "" : "s"}`;
+// Program downloads across every release; checksum files are left out.
+const countDownloads = rels => rels.reduce((s, x) => s + x.assets.filter(a => !isSums(a.name)).reduce((t, a) => t + a.download_count, 0), 0);
 shown.forEach(async p => {
   const card = document.getElementById("p-" + p.repo);
   try {
     const rels = await loadReleases(p.repo);
     const j = rels.find(x => !x.prerelease) || rels[0];
     if (!j) { card.querySelector("[data-rel]").textContent = "No release published yet. Get it from the source on GitHub."; const dl = card.querySelector("[data-dl]"); dl.href = gh(p); dl.textContent = "Get the source"; return; }
-    // Program downloads across every release; checksum files are left out.
-    const total = rels.reduce((s, x) => s + x.assets.filter(a => !isSums(a.name)).reduce((t, a) => t + a.download_count, 0), 0);
+    const total = countDownloads(rels);
     fillIntel(card, p, rels);
     const date = new Date(j.published_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-    const relLine = `Latest release: <code>${esc(j.tag_name)}</code> · ${esc(date)}` + (total ? ` · <span class="dlcount">${fmt(total)} download${total === 1 ? "" : "s"}</span>` : "");
+    const relLine = `Latest release: <code>${esc(j.tag_name)}</code> · ${esc(date)}` + (total ? ` · <span class="dlcount">${downloads(total)}</span>` : "");
     card.querySelector("[data-rel]").innerHTML = relLine;
     const assets = j.assets.map(x => ({ ...x, d: describe(x.name) }));
     if (!assets.length) return;
