@@ -1,5 +1,3 @@
-{
-{
 const OWNER = "ThinkTank4n6";
 const projects = [
   { repo: "Forensic-Media-Extractor", name: "Forensic Media Extractor", short: "FME", kind: "DFIR",
@@ -16,7 +14,7 @@ const projects = [
     feats: ["Builds FAT32 test images with every byte accounted for", "Uses NIST CFReDS carving and deleted-file test data", "Works with FME, or any tool that exports recovered files", "Ed25519-signed record, printable report and hash-chained log"],
     art: "ftv", badge: "New", tagline: "Validate forensic tools against known test images, with a signed record" },
   { repo: "eaveluxos", name: "EaveLuxOS", short: "EaveLuxOS", kind: "Home",
-    banner: ["Intel Mac support is ending.", "New EaveLuxOS releases no longer include a download for Intel Macs. Macs with Apple Silicon (M1 and newer), Windows and Linux are still supported. If you have an Intel Mac, you can keep using <span data-intel>the last release that has an Intel download, under All releases</span>, but it won't get new features or fixes."],
+    banner: ["Intel Mac support will end when GitHub stops supporting Intel Mac builds, expected in fall 2027.", "EaveLuxOS is built on GitHub, so once GitHub drops Intel Macs, new versions can no longer include an Intel download. Macs with Apple Silicon (M1 and newer), Windows and Linux will stay supported. <span data-nointel>Some recent versions have no Intel download. </span>The newest version with an Intel download is <span data-intel>listed under All releases</span>."],
     notice: "EaveLuxOS is built and tested by one person, mostly on his own Trimlight Edge controllers (firmware 1.17.77). Trimlight's controllers run different firmware, and newer firmware (for example 4.17.79, late 2026) works differently in places: some features have been checked on it only through owners' reports, and some not yet. So please try new features with an eye on your lights, and say when something doesn't work as the manual describes. You can see your controllers' firmware on Setup › Lights & controller.",
     blurb: "The intelligent lighting control platform for Trimlight Edge permanent lights. Runs on an always-on PC at home and replaces the stock app.",
     feats: ["True sunrise and sunset scheduling", "Correct daylight saving time handling", "Uses the official Trimlight API", "Self-hosted: your schedule stays on your network"],
@@ -61,19 +59,23 @@ if (itemsEl) itemsEl.innerHTML = shown.map(p => `
   <article class="item" id="p-${p.repo}">
     <div class="tag"><span>ITEM · <b>${esc(p.short)}</b></span><span>${esc(p.kind)} · MIT</span></div>
     <div class="body">
-      <div class="art"><img src="img/${p.art}-banner.svg" alt="${esc(p.name)} logo" width="800" height="340" loading="lazy"></div>
-      <h3>${esc(p.name)}</h3>
-      <p>${esc(p.blurb)}</p>
-      ${p.status ? `<p class="warn"><b>Not for casework yet.</b> ${esc(p.status)}</p>` : ""}
-      ${p.banner ? `<div class="eol" role="note"><b>${esc(p.banner[0])}</b> ${p.banner[1]}</div>` : ""}
-      ${p.notice ? `<p class="info"><b>About testing and firmware.</b> ${esc(p.notice)}</p>` : ""}
-      <ul class="feat">${p.feats.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-      <div class="rel" data-rel>Latest release: see GitHub</div>
-      <div data-panel></div>
-      <div class="btns">
-        <a class="btn solid" data-dl href="${gh(p)}/releases/latest">Downloads on GitHub</a>
-        <a class="btn" href="${gh(p)}">Source &amp; docs</a>
-        <a class="btn" href="${gh(p)}/releases">All releases</a>${(p.extra || []).map(([h, t]) => `<a class="btn" href="${h}">${esc(t)}</a>`).join("")}
+      <div class="about-it">
+        <div class="art"><img src="img/${p.art}-banner.svg" alt="${esc(p.name)} logo" width="800" height="340" loading="lazy"></div>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.blurb)}</p>
+        ${p.status ? `<p class="warn"><b>Not for casework yet.</b> ${esc(p.status)}</p>` : ""}
+        ${p.banner ? `<div class="eol" role="note"><b>${esc(p.banner[0])}</b> ${p.banner[1]}</div>` : ""}
+        <ul class="feat">${p.feats.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+        ${p.notice ? `<p class="info"><b>About testing and firmware.</b> ${esc(p.notice)}</p>` : ""}
+      </div>
+      <div class="get-it">
+        <div class="rel" data-rel>Latest release: see GitHub</div>
+        <div data-panel></div>
+        <div class="btns">
+          <a class="btn solid" data-dl href="${gh(p)}/releases/latest">Downloads on GitHub</a>
+          <a class="btn" href="${gh(p)}">Source &amp; docs</a>
+          <a class="btn" href="${gh(p)}/releases">All releases</a>${(p.extra || []).map(([h, t]) => `<a class="btn" href="${h}">${esc(t)}</a>`).join("")}
+        </div>
       </div>
     </div>
   </article>`).join("");
@@ -115,6 +117,15 @@ const loadReleases = async repo => {
   try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: all })); } catch (e) {}
   return all;
 };
+// Intel Mac banner: say so while the latest version has no Intel file, and name the newest one that does.
+// Once the latest version has the file again, that sentence goes away by itself.
+const fillIntel = (root, p, rels) => {
+  const gap = root.querySelector("[data-nointel]"), span = root.querySelector("[data-intel]");
+  const full = rels.filter(x => !x.prerelease), last = full.find(x => x.assets.some(a => /intel/i.test(a.name)));
+  if (!span || !last) return;
+  gap.textContent = last === full[0] ? "" : `The latest version, ${full[0].tag_name}, doesn't have an Intel download. `;
+  span.innerHTML = `<a href="${gh(p)}/releases/tag/${encodeURIComponent(last.tag_name)}">${esc(last.tag_name)}</a>`;
+};
 const isSums = n => /sha256|checksum/i.test(n);
 const fmt = n => n.toLocaleString("en-US");
 shown.forEach(async p => {
@@ -125,9 +136,7 @@ shown.forEach(async p => {
     if (!j) { card.querySelector("[data-rel]").textContent = "No release published yet. Get it from the source on GitHub."; const dl = card.querySelector("[data-dl]"); dl.href = gh(p); dl.textContent = "Get the source"; return; }
     // Program downloads across every release; checksum files are left out.
     const total = rels.reduce((s, x) => s + x.assets.filter(a => !isSums(a.name)).reduce((t, a) => t + a.download_count, 0), 0);
-    const intelSpan = card.querySelector("[data-intel]");
-    const lastIntel = intelSpan && rels.find(x => !x.prerelease && x.assets.some(a => /intel/i.test(a.name)));
-    if (lastIntel) intelSpan.innerHTML = `the last release with an Intel download, <a href="${gh(p)}/releases/tag/${encodeURIComponent(lastIntel.tag_name)}">${esc(lastIntel.tag_name)}</a>`;
+    fillIntel(card, p, rels);
     const date = new Date(j.published_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
     const relLine = `Latest release: <code>${esc(j.tag_name)}</code> · ${esc(date)}` + (total ? ` · <span class="dlcount">${fmt(total)} download${total === 1 ? "" : "s"}</span>` : "");
     card.querySelector("[data-rel]").innerHTML = relLine;
@@ -202,5 +211,3 @@ pq.addEventListener("input", drawPats);
 }
 
 document.getElementById("yr").textContent = new Date().getFullYear();
-}
-}

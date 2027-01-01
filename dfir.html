@@ -15,10 +15,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0d0f13">
+<meta name="theme-color" content="#06080c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <script data-goatcounter="https://thinktankforensics.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -41,10 +41,14 @@
 </div></header>
 
 <main id="top">
-<section class="band phead"><div class="wrap">
+<section class="band bridge sub" id="assistant" data-hello="Three forensic tools are on this page. Tell me what you need to recover or prove, and I'll point you to one." data-chips="Recover photos and video|Carve video from a DVR drive|Validate a tool|Latest version of FME"><div class="wrap">
+  <div class="copy">
   <p class="crumb"><a href="./">ThinkTank Forensics</a> › DFIR</p>
   <h1>DFIR projects</h1>
   <p class="lede" style="margin:0">Tools for digital forensic examiners, built from daily casework. The latest release of each is pulled from GitHub when the page loads.</p>
+  </div>
+  <canvas aria-hidden="true"></canvas>
+  <div class="console"></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -60,5 +64,6 @@
 </div></footer>
 
 <script src="site.js"></script>
+<script src="assistant.js"></script>
 </body>
 </html>

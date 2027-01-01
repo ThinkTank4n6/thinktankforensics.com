@@ -15,10 +15,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0d0f13">
+<meta name="theme-color" content="#06080c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <script data-goatcounter="https://thinktankforensics.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -41,8 +41,8 @@
 </div></header>
 
 <main id="top">
-<section class="band hero"><div class="wrap">
-  <div>
+<section class="band bridge front" id="assistant" data-hello="Hello. I'm Tank, the guide to this site. Ask me about any tool here, its latest version, or how to check a download." data-chips="What tools are here?|Latest version of FME|How do I verify a download?|Is the DVR tool ready for casework?"><div class="wrap">
+  <div class="copy">
     <h1>Better tools, built by the people who use them</h1>
     <p class="byline">by Christopher A. Tankelewicz <span>(ThinkTank4n6)</span></p>
     <p class="lede">Forensic software shaped by daily casework, plus a home project or two. Free, open-source and verifiable down to the hash.</p>
@@ -51,7 +51,8 @@
       <a class="btn" href="https://github.com/ThinkTank4n6">View source on GitHub</a>
     </div>
   </div>
-  <figure class="logo"><img src="logo.jpg" alt="ThinkTank Forensics logo: a circuit-board head profile with a magnifying glass over a hard drive, phone and laptop, above the name ThinkTank Forensics and the handle ThinkTank4n6" width="1200" height="800"></figure>
+  <canvas aria-hidden="true"></canvas>
+  <div class="console"></div>
 </div></section>
 
 <section class="band" id="projects"><div class="wrap">
@@ -82,12 +83,13 @@ shasum -a 256 FME-v2026.11.271.zip</pre>
 
 <section class="band about" id="about"><div class="wrap">
   <div>
+    <figure class="logo"><img loading="lazy" src="logo.jpg" alt="ThinkTank Forensics logo: a circuit-board head profile with a magnifying glass over a hard drive, phone and laptop, above the name ThinkTank Forensics and the handle ThinkTank4n6" width="1200" height="800"></figure>
+    <p class="note">These are independent personal projects, written on my own time and equipment. They are not products of, endorsed by, or affiliated with any government agency or employer.</p>
+  </div>
+  <div>
     <h2>About</h2>
     <p>I'm Christopher A. Tankelewicz, a digital forensic examiner. I build tools that remove friction from my own work, then release them so others can use, check and improve them.</p>
     <p>All projects are released under the MIT license: free to use, modify and share, provided without warranty.</p>
-  </div>
-  <div>
-    <p class="note">These are independent personal projects, written on my own time and equipment. They are not products of, endorsed by, or affiliated with any government agency or employer.</p>
     <p>Bug reports and feature requests are welcome as GitHub issues on each project.</p>
     <div class="coffee">
       <p><b>Find these tools useful?</b> They're free and always will be. If one saved you time, you're welcome to buy me a coffee.</p>
@@ -106,5 +108,6 @@ shasum -a 256 FME-v2026.11.271.zip</pre>
 </div></footer>
 
 <script src="site.js"></script>
+<script src="assistant.js"></script>
 </body>
 </html>
