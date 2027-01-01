@@ -51,7 +51,6 @@ const answer = async text => {
 
 const deck = document.getElementById("assistant");
 if (deck) {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const box = deck.querySelector(".console"), cv = deck.querySelector("canvas"), g = cv.getContext("2d");
   box.innerHTML = `
     <div class="reply"><p class="state"><i></i><span id="a-state">Listening</span></p>
@@ -59,9 +58,9 @@ if (deck) {
     <form id="a-form"><label for="a-q">Ask Tank</label>
       <div class="ask"><input id="a-q" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button class="btn solid">Ask</button></div>
       <div class="chips">${deck.dataset.chips.split("|").map(c => `<button class="chip" type="button">${esc(c)}</button>`).join("")}</div>
-      <p class="fine">Scripted answers from this site. Nothing you type is sent anywhere. <button type="button" id="a-still">Pause motion</button></p></form>`;
+      <p class="fine">Scripted answers from this site. Nothing you type is sent anywhere. <button type="button" id="a-still">Pause motion</button> <button type="button" id="a-full">Play full motion</button></p></form>`;
   const $ = id => document.getElementById(id), input = $("a-q"), still = $("a-still");
-  let state = "listening", paused = false, turn = 0, level = 0, pulses = [], lean = { x: 0, y: 0, tx: 0, ty: 0 };
+  let state = "listening", paused = false, gentle = matchMedia("(prefers-reduced-motion: reduce)").matches, turn = 0, level = 0, pulses = [], lean = { x: 0, y: 0, tx: 0, ty: 0 };
   const label = { listening: "Listening", scanning: "Scanning", responding: "Responding" };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const set = s => { state = deck.dataset.state = s; $("a-state").textContent = label[s]; if (paused) draw(0); };
@@ -99,9 +98,9 @@ if (deck) {
   const ridges = Array.from({ length: N }, (_, i) => ({ u: (i + .7) / N, dash: Array.from({ length: 6 }, (_, k) => k % 2 ? .035 + rnd() * .05 : .25 + rnd() * .9), off: rnd() * 6 }));
   const marks = Array.from({ length: 11 }, () => ({ i: 5 + Math.floor(rnd() * (N - 7)), a: rnd() * 6.283 }));
   let W = 0, H = 0;
-  // With Reduce Motion on, only the light travels through the ridges: nothing shifts, spins or sweeps.
+  // With Reduce Motion on, until the visitor asks for full motion, only the light travels through the ridges: nothing shifts, spins or sweeps.
   const point = (u, a, t, R, now) => {
-    const go = calm.matches ? 0 : 1;
+    const go = gentle ? 0 : 1;
     let m = 1 + .05 * Math.sin(2 * a + 5 * u) + .035 * Math.sin(3 * a - 8 * u) + .012 * Math.sin(t * .9 + u * 9);
     m += go * level * .018 * u * Math.sin(a * 7 + t * 7);
     for (const p of pulses) { const d = u - (p.dir > 0 ? 0 : 1) - p.dir * (now - p.t) / 900; m += go * .035 * Math.exp(-d * d * 120); }
@@ -115,7 +114,7 @@ if (deck) {
   };
   const draw = now => {
     if (!W) return;
-    const t = calm.matches ? 0 : now / 1000, R = Math.min(W, H) * .4;
+    const t = gentle ? 0 : now / 1000, R = Math.min(W, H) * .4;
     g.clearRect(0, 0, W, H); g.lineCap = "round"; g.lineWidth = R / N * .46;
     for (const r of ridges) {
       let hot = .12 * level;
@@ -125,7 +124,7 @@ if (deck) {
       trace(r, t, R, now);
     }
     g.setLineDash([]);
-    if (state === "scanning" && !calm.matches) {
+    if (state === "scanning" && !gentle) {
       const y = H / 2 + Math.sin(t * 4.2) * R * .95, h = R * .2;
       g.save(); g.beginPath(); g.rect(0, y - h, W, h * 2); g.clip(); g.strokeStyle = "#fff"; ridges.forEach(r => trace(r, t, R, now)); g.restore(); g.setLineDash([]);
       g.fillStyle = "#e8f3ff"; g.fillRect(W / 2 - R * 1.02, y - 1, R * 2.04, 2);
@@ -142,7 +141,7 @@ if (deck) {
     for (let i = 0; i < 120; i++) { const a = i / 120 * 6.2832, o = i % 10 ? 1.17 : 1.2; g.moveTo(W / 2 + Math.cos(a) * R * 1.14, H / 2 + Math.sin(a) * R * 1.14); g.lineTo(W / 2 + Math.cos(a) * R * o, H / 2 + Math.sin(a) * R * o); }
     g.stroke();
     const spin = t * (state === "scanning" ? 2.4 : .25);
-    ring(1.155, R * .03, "#1f7dff", spin, spin + .9 + (calm.matches ? 0 : level)); ring(1.155, R * .03, "#1f7dff", spin + 3.14, spin + 3.6 + (calm.matches ? 0 : level * .5));
+    ring(1.155, R * .03, "#1f7dff", spin, spin + .9 + (gentle ? 0 : level)); ring(1.155, R * .03, "#1f7dff", spin + 3.14, spin + 3.6 + (gentle ? 0 : level * .5));
   };
   let seen = true, run = 0, last = 0, idle = 0;
   const loop = now => {
@@ -156,6 +155,8 @@ if (deck) {
   const start = () => { if (!run && !paused && seen) run = requestAnimationFrame(loop); };
   const hold = v => { paused = v; still.textContent = v ? "Play motion" : "Pause motion"; if (v) { pulses = []; level = 0; draw(0); } else start(); };
   still.addEventListener("click", () => hold(!paused));
+  const full = $("a-full"); full.hidden = !gentle;
+  full.addEventListener("click", () => { gentle = false; full.hidden = true; hold(false); still.focus(); });
   new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1), b = cv.getBoundingClientRect(); W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); draw(paused ? 0 : performance.now()); }).observe(cv);
   new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; start(); }).observe(cv);
   start();
